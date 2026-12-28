@@ -12,6 +12,7 @@ def chunks(file, size=150, overlap=35):
         for start in range(0,len(words),size-overlap):
             text=' '.join(words[start:start+size])
             if text: result.append((page,text))
+            if len(result)>1000: raise ValueError('Maximum 1000 passages; use a shorter document.')
             if start+size>=len(words): break
     if not result: raise ValueError('No extractable text. Scanned PDFs need OCR first.')
     return result
@@ -22,6 +23,7 @@ def retrieve(items, question, k=4):
     matrix=v.fit_transform([t for _,t in items]); q=v.transform([question])
     if not q.nnz:return [],'none'
     try:
+        if matrix.shape[0]*matrix.shape[1]>3000000: raise ImportError('Use sparse search to limit memory')
         import faiss
         dense=np.ascontiguousarray(matrix.toarray()); index=faiss.IndexFlatIP(dense.shape[1]);index.add(dense)
         scores,ids=index.search(np.ascontiguousarray(q.toarray()),min(k,len(items)))
