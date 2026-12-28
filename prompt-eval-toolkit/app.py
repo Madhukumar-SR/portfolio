@@ -1,46 +1,45 @@
-import streamlit as st,json,time
-from core import score
+import os,hmac
+from flask import Flask,request,jsonify,send_from_directory
 from llm import available,ask
-st.set_page_config(page_title='PromptLab | Evaluation toolkit',page_icon='🧪',layout='wide')
-from ui import header
-header()
-if 'versions' not in st.session_state:st.session_state.versions=[]
-with st.sidebar:
-    st.header('Prompt library');name=st.text_input('Version name');prompt=st.text_area('System prompt')
-    if st.button('Save version') and name.strip() and prompt.strip():
-        st.session_state.versions.append({'name':name,'prompt':prompt})
-    st.download_button('Export library',json.dumps(st.session_state.versions,indent=2),'prompts.json','application/json')
-    for i,v in enumerate(st.session_state.versions):
-        with st.expander(v['name']):st.write(v['prompt'])
-a,b,c=st.columns(3);a.metric('Saved versions',len(st.session_state.versions));b.metric('LLM provider','Ready' if available() else 'Not set');c.metric('Scoring rules',3)
-left,right=st.columns([1,1.1])
-with left:
-    st.subheader('Experiment setup')
-    input_text=st.text_area('Test input','Classify: The product arrived on time and works great.')
-    expected=st.text_input('Expected output','positive');mode=st.selectbox('Scoring rule',['exact','contains','json'])
-    if not available():st.info('Manual evaluation works without credentials. Automatic comparisons require LLM_API_KEY and LLM_MODEL.')
-    if st.button('Run comparison',disabled=not available() or not st.session_state.versions or not expected.strip(),type='primary',use_container_width=True):
-        results=[]
-        progress=st.progress(0.)
-        versions=st.session_state.versions[:8]
-        for i,v in enumerate(versions):
-            t=time.monotonic()
-            try:
-                out=ask(v['prompt'],input_text);results.append({'version':v['name'],'output':out,'pass':score(out,expected,mode),'seconds':round(time.monotonic()-t,2)})
-            except Exception:results.append({'version':v['name'],'output':'LLM request failed','pass':None,'seconds':round(time.monotonic()-t,2)})
-            progress.progress((i+1)/len(versions))
-        st.session_state['results']=results
-with right:
-    st.subheader('Evaluation workspace')
-    compare,manual=st.tabs(['Comparison','Manual scoring'])
-    with compare:
-        if 'results' in st.session_state:
-            results=st.session_state.results;st.metric('Rule matches',sum(r['pass']==1 for r in results))
-            st.dataframe(results,use_container_width=True);st.download_button('Export results',json.dumps(results,indent=2),'evaluation.json','application/json')
-            for r in results:
-                with st.expander(r['version']):st.write(r['output'])
-        else:st.caption('Actual model outputs will appear after an experiment.')
-    with manual:
-        pasted=st.text_area('Paste an actual model response',height=150)
-        if st.button('Evaluate output') and expected.strip():st.metric('Rule match',f'{score(pasted,expected,mode)}/1')
-st.caption('Rule matches are not general accuracy scores. Prompts and results are session-local.')
+app=Flask(__name__)
+app.config['MAX_CONTENT_LENGTH']=11*1024*1024
+@app.get('/')
+def index():return send_from_directory('static','index.html')
+@app.get('/health')
+@app.get('/_stcore/health')
+def health():return jsonify(status='ok')
+@app.get('/api/config')
+def config():return jsonify(llm=bool(available() and os.getenv('LLM_ACCESS_TOKEN')))
+def authorized():
+    key=os.getenv('LLM_ACCESS_TOKEN','')
+    return bool(available() and key and hmac.compare_digest(request.headers.get('X-LLM-Token',''),key))
+@app.errorhandler(413)
+def too_large(e):return jsonify(error='Upload exceeds size limit.'),413
+def fail(msg,code=400):return jsonify(error=msg),code
+
+import time
+from core import score
+def fields(d):
+    expected=d.get('expected','');mode=d.get('mode','exact')
+    if not isinstance(expected,str) or not expected.strip() or len(expected)>6000 or mode not in ('exact','contains','json'):raise ValueError()
+    return expected,mode
+@app.post('/api/score')
+def manual():
+    d=request.get_json(silent=True) or {}
+    try:
+        expected,mode=fields(d);output=d.get('output','')
+        if not isinstance(output,str) or len(output)>12000:raise ValueError()
+        return jsonify(match=score(output,expected,mode))
+    except (ValueError,TypeError):return fail('Enter valid output, expected answer and scoring rule.')
+@app.post('/api/compare')
+def compare():
+    if not authorized():return fail('LLM access is not configured or token is invalid.',403)
+    d=request.get_json(silent=True) or {}
+    try:
+        expected,mode=fields(d);prompt=d.get('prompt','');input_text=d.get('input','')
+        if not isinstance(prompt,str) or not isinstance(input_text,str) or not prompt.strip() or len(prompt)>6000 or len(input_text)>6000:raise ValueError()
+    except (ValueError,TypeError):return fail('Enter valid prompt and input.')
+    try:
+        t=time.monotonic();output=ask(prompt,input_text)
+        return jsonify(output=output,match=score(output,expected,mode),seconds=round(time.monotonic()-t,2))
+    except Exception:return fail('Model request failed.',502)
