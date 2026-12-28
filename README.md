@@ -7,7 +7,7 @@
 | Project | Source | Render demo | Railway demo |
 |---|---|---|---|
 | SupplyIQ | [GitHub](https://github.com/Madhukumar-SR/supplyiq) | [Demo](https://supplyiq-cqc9.onrender.com) | — |
-| DataX / DataVista Analytics | [GitHub](https://github.com/Madhukumar-SR/DataVista-Analytics) | [New deployment](https://madhu-datavista.onrender.com) | — |
+| DataX / DataVista Analytics | [GitHub](https://github.com/Madhukumar-SR/DataVista-Analytics) | [Demo](https://madhu-datavista.onrender.com) | — |
 | ChurnVision AI | [GitHub](https://github.com/Madhukumar-SR/churnvision-ai) | [Demo](https://churnvision-ai.onrender.com) | — |
 | CampusConnect | [GitHub](https://github.com/Madhukumar-SR/campusconnect) | [Demo](https://campusconnect-vqdu.onrender.com) | — |
 | Object Detection & Recognition | [GitHub](https://github.com/Madhukumar-SR/object-detection-recognition) | [Demo](https://vision-ai-object-detection-mlu1.onrender.com) | — |
@@ -19,4 +19,4 @@
 | PeopleOps | [GitHub](https://github.com/Madhukumar-SR/portfolio/tree/railway-projects/employee-management) | [Demo](https://madhu-peopleops.onrender.com) | [Demo](https://peopleops-production-cc85ec3a.up.railway.app) |
 | TaskFlow | [GitHub](https://github.com/Madhukumar-SR/portfolio/tree/railway-projects/task-management-api) | [Demo](https://madhu-taskflow.onrender.com) | [Demo](https://taskflow-production-719efe36.up.railway.app) |
 
-DataVista has a newly provisioned Render service; verify its deployment status separately. Demo links are configured endpoints, not a guarantee of every feature working. Some demos use synthetic datasets, require provider or database credentials, or use free/trial hosting.
+DataVista's Render deployment reports live. Demo links are configured endpoints, not a guarantee of every feature working. Some demos use synthetic datasets, require provider or database credentials, or use free/trial hosting.
