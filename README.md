@@ -15,3 +15,6 @@
 | HomelyHub | [GitHub](https://github.com/Madhukumar-SR/homelyhub) | [Demo](https://homelyhub-madhu.onrender.com) |
 
 DataVista's Render deployment reports live. Demo links are configured endpoints, not a guarantee of every feature working. Some demos use synthetic datasets, require provider or database credentials, or use free/trial hosting.
+
+## Repository inventory
+10 repositories: seven featured projects above, this portfolio, [blank-app](https://github.com/Madhukumar-SR/blank-app) (Streamlit starter template), and [homelyhub-stays](https://github.com/Madhukumar-SR/homelyhub-stays) (earlier HomelyHub version). HomelyHub now includes 33 fictional listings, seasonal pricing, account history, cancellations and support tickets. Latest deployment verification is pending.
