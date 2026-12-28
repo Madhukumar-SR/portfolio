@@ -9,3 +9,10 @@ flask --app app run
 ```
 ## Railway
 Service root `/task-management-api`, Dockerfile, health `/health`. Configure secrets privately. Deployment not yet verified.
+
+## Public demo links
+
+- [Render](https://madhu-taskflow.onrender.com)
+- [Railway](https://taskflow-production-719efe36.up.railway.app)
+
+These are the configured public URLs. Latest build and full browser verification are separate checks.

@@ -13,3 +13,10 @@ Create a separate service with this folder as the root directory. The Dockerfile
 
 ## Custom frontend
 Static HTML, CSS and JavaScript served by Flask; JSON/multipart API endpoints. Health at `/health` and compatibility alias `/_stcore/health`. Optional LLM calls require server-side LLM_API_KEY, LLM_MODEL and LLM_ACCESS_TOKEN; use the private token in the UI. Never commit credentials. Core functionality remains available without LLM.
+
+## Public demo links
+
+- [Render](https://madhu-doclens.onrender.com)
+- [Railway](https://doclens-production-6a6e1a01.up.railway.app)
+
+These are the configured public URLs. Latest build and full browser verification are separate checks.
