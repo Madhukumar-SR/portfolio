@@ -1,5 +1,0 @@
-Flask>=3.0,<4
-gunicorn>=22,<24
-pypdf>=5,<7
-scikit-learn>=1.5,<2
-faiss-cpu>=1.9,<2
